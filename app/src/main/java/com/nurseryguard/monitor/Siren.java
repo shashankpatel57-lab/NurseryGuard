@@ -1,0 +1,8 @@
+package com.nurseryguard.monitor;
+import android.content.Context;import android.media.*;
+final class Siren implements AutoCloseable {
+ AudioTrack track;Siren(Context c){}
+ static short[] waveform(){int rate=22050;short[] data=new short[rate*3];double phase=0;for(int i=0;i<data.length;i++){double t=i/(double)rate;double cycle=t%1.5;double freq=720+880*(.5-.5*Math.cos(2*Math.PI*cycle/1.5));phase+=2*Math.PI*freq/rate;double envelope=Math.min(1,Math.min(t/.025,(3-t)/.025));data[i]=(short)(28000*envelope*(.82*Math.sin(phase)+.16*Math.sin(phase*2)));}return data;}
+ synchronized void start(){if(track!=null&&track.getPlayState()==AudioTrack.PLAYSTATE_PLAYING)return;close();short[] data=waveform();try{track=new AudioTrack.Builder().setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build()).setAudioFormat(new AudioFormat.Builder().setSampleRate(22050).setEncoding(AudioFormat.ENCODING_PCM_16BIT).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build()).setBufferSizeInBytes(data.length*2).setTransferMode(AudioTrack.MODE_STATIC).build();if(track.write(data,0,data.length)!=data.length)throw new IllegalStateException("siren buffer");track.setLoopPoints(0,data.length,-1);track.setVolume(1f);track.play();}catch(Exception e){close();throw e;}}
+ public synchronized void close(){if(track!=null){try{track.stop();}catch(Exception ignored){}track.release();track=null;}}
+}
