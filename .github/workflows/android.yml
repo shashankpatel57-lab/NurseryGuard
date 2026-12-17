@@ -17,9 +17,14 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle :app:assembleDebug --stacktrace
+      - name: Bundle pretrained YAMNet audio classifier
+        run: |
+          mkdir -p app/src/main/assets
+          curl --fail --location --retry 3 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite' -o app/src/main/assets/yamnet.tflite
+          test $(wc -c < app/src/main/assets/yamnet.tflite) -gt 4000000
+      - run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: NurseryGuard-preview-apk
+          name: NurseryGuard-v2-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error

@@ -1,0 +1,6 @@
+package com.nurseryguard.monitor;
+import java.net.*;import java.util.concurrent.*;import org.junit.Test;import static org.junit.Assert.*;
+public class PairingTest {
+ @Test public void matchedCodesDeriveSameKey()throws Exception{try(ServerSocket ss=new ServerSocket(0)){ExecutorService e=Executors.newSingleThreadExecutor();try{Future<byte[]> f=e.submit(()->{try(Socket s=ss.accept()){s.setSoTimeout(8000);return Pairing.exchange(s,"512902",true);}});try(Socket s=new Socket("127.0.0.1",ss.getLocalPort())){s.setSoTimeout(8000);byte[] client=Pairing.exchange(s,"512902",false);assertArrayEquals(f.get(10,TimeUnit.SECONDS),client);}}finally{e.shutdownNow();}}}
+ @Test public void wrongCodeFails()throws Exception{try(ServerSocket ss=new ServerSocket(0)){ExecutorService e=Executors.newSingleThreadExecutor();try{Future<Boolean> f=e.submit(()->{try(Socket s=ss.accept()){s.setSoTimeout(8000);Pairing.exchange(s,"512902",true);return false;}catch(Exception x){return true;}});try(Socket s=new Socket("127.0.0.1",ss.getLocalPort())){s.setSoTimeout(8000);boolean failed=false;try{Pairing.exchange(s,"999999",false);}catch(Exception x){failed=true;}assertTrue(failed);assertTrue(f.get(10,TimeUnit.SECONDS));}}finally{e.shutdownNow();}}}
+}
