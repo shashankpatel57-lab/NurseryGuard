@@ -1,13 +1,5 @@
 name: Build NurseryGuard APK
-on:
-  push:
-    paths:
-      - 'app/**'
-      - 'build.gradle'
-      - 'settings.gradle'
-      - 'NurseryGuard/**'
-      - 'NurseryGuard_Android_Source_Preview.zip'
-  workflow_dispatch:
+on: [push, workflow_dispatch]
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -22,15 +14,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Assemble APK
-        run: |
-          if [ -f NurseryGuard_Android_Source_Preview.zip ]; then unzip -o NurseryGuard_Android_Source_Preview.zip; fi
-          if [ -d NurseryGuard/app ]; then cd NurseryGuard; fi
-          gradle :app:assembleDebug --stacktrace
-          mkdir -p "$GITHUB_WORKSPACE/out"
-          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/out/NurseryGuard-preview.apk"
+      - run: gradle :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
           name: NurseryGuard-preview-apk
-          path: out/NurseryGuard-preview.apk
+          path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
