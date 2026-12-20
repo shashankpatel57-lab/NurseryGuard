@@ -22,10 +22,20 @@ jobs:
           mkdir -p app/src/main/assets
           curl --fail --location --retry 3 'https://storage.googleapis.com/mediapipe-models/audio_classifier/yamnet/float32/1/yamnet.tflite' -o app/src/main/assets/yamnet.tflite
           test $(wc -c < app/src/main/assets/yamnet.tflite) -gt 4000000
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Test actual model on public-domain infant crying
+        run: |
+          python -m pip install --disable-pip-version-check 'numpy==1.26.4' 'tflite-runtime==2.14.0'
+          curl --fail --location --retry 3 -A 'NurseryGuard/4.1 (audio classifier regression test)' 'https://upload.wikimedia.org/wikipedia/commons/2/2b/Crying_newborn_baby.ogg' -o /tmp/newborn.ogg
+          curl --fail --location --retry 3 -A 'NurseryGuard/4.1 (audio classifier regression test)' 'https://upload.wikimedia.org/wikipedia/commons/d/dc/Babys_disappointed_crying.oga' -o /tmp/infant.oga
+          python ci/verify_cry_model.py /tmp/newborn.ogg /tmp/infant.oga
+          test $(wc -c < app/src/main/assets/cry_selftest.pcm) -eq 31200
       - run: gradle :app:testDebugUnitTest :app:assembleDebug --stacktrace
       - uses: actions/upload-artifact@v4
         with:
-          name: NurseryGuard-v4-apk
+          name: NurseryGuard-v4.1-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
       - name: Live encrypted cloud round-trip

@@ -1,4 +1,4 @@
-# NurseryGuard 4.0
+# NurseryGuard 4.1
 Android two-phone baby monitor. **Not a safety-certified device**; keep a responsible adult nearby and test the locked-screen alarm, audio, camera and disconnect alert each time. Do not place a phone/cable inside the crib.
 
 Pair once via QR or local six-digit code. Use Resume Monitoring after stopping; manually Unpair on both phones to change pair. Pairing remains in app-private storage until unpair, app-data deletion or uninstall. The two phones should use the same app version. Existing debug APKs may have different signing keys and require one reinstall and re-pair.
@@ -8,3 +8,5 @@ Version 4: authenticated LAN discovery preferred; automatic fallback to the acco
 AI and acoustic thresholds share a persistent 1–5 setting with remote acknowledgement, overlapping audio inference and independent loud/noise monitoring. Alerts are retried and deduplicated for up to three minutes in memory. AI may miss or misclassify cries; higher sensitivity may produce more false alarms. Do not leave a baby unattended.
 
 Build: JDK 17, Android SDK 35, Gradle 8.9; run gradle :app:testDebugUnitTest :app:assembleDebug. Set NG_LIVE_CLOUD=1 for optional live encrypted transport test. Actual device testing is still necessary.
+
+Version 4.1: Direct TensorFlow Lite inference with exact 16 kHz normalized mono PCM input and unfiltered 521-class output. Overlapping input windows, bounded gain for quiet microphone signals, distinct infant cry/sobbing/whimper/wail scoring, direct AI alerts, and live score/window telemetry on both phones. Every startup runs silence and a bundled public-domain reference cry through the actual model; the reference is not played and does not trigger alarms. Failure/stale analysis displays a warning and enables acoustic fallback. No real microphone recording is stored. Reference test data: [Crying newborn baby.ogg](https://commons.wikimedia.org/wiki/File:Crying_newborn_baby.ogg) by the_yura (CC0) and [Babys disappointed crying.oga](https://commons.wikimedia.org/wiki/File:Babys_disappointed_crying.oga) by natalie (public domain); CI extracts a 0.975-second reference from the stronger scoring sample. This tests the model and logic but does not establish real-world detection accuracy.
