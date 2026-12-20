@@ -5,6 +5,7 @@ No recording from a user or microphone is collected.
 from pathlib import Path
 import subprocess, sys, numpy as np
 from tflite_runtime.interpreter import Interpreter
+import imageio_ffmpeg
 
 asset = Path('app/src/main/assets')
 m = Interpreter(model_path=str(asset/'yamnet.tflite'), num_threads=2)
@@ -38,7 +39,7 @@ print('SILENCE_SCORE',silence)
 assert silence<=.10
 best=(-1,None)
 for f in sys.argv[1:]:
-    wav=subprocess.check_output(['ffmpeg','-loglevel','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'])
+    wav=subprocess.check_output([imageio_ffmpeg.get_ffmpeg_exe(),'-loglevel','error','-i',f,'-ac','1','-ar','16000','-f','s16le','-'])
     samples=np.frombuffer(wav,dtype='<i2')
     raw=[];quiet=[]
     for start in range(0,len(samples)-15600+1,6400):

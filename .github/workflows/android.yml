@@ -27,7 +27,7 @@ jobs:
           python-version: '3.11'
       - name: Test actual model on public-domain infant crying
         run: |
-          python -m pip install --disable-pip-version-check 'numpy==1.26.4' 'tflite-runtime==2.14.0'
+          python -m pip install --disable-pip-version-check 'numpy==1.26.4' 'tflite-runtime==2.14.0' 'imageio-ffmpeg==0.5.1'
           curl --fail --location --retry 3 -A 'NurseryGuard/4.1 (audio classifier regression test)' 'https://upload.wikimedia.org/wikipedia/commons/2/2b/Crying_newborn_baby.ogg' -o /tmp/newborn.ogg
           curl --fail --location --retry 3 -A 'NurseryGuard/4.1 (audio classifier regression test)' 'https://upload.wikimedia.org/wikipedia/commons/d/dc/Babys_disappointed_crying.oga' -o /tmp/infant.oga
           python ci/verify_cry_model.py /tmp/newborn.ogg /tmp/infant.oga
