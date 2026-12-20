@@ -2,7 +2,7 @@ package com.nurseryguard.monitor;
 /** Adaptive background floor, sustained/repeated sound; runs independently of AI. */
 final class SoundDetector {
  private int active=0,loudActive=0,quiet=0;private boolean latched=false,loudLatched=false;
- private double floor=.003;volatile int sensitivity=3;volatile double level;volatile boolean loudHit=false;
+ private double floor=.003;volatile int sensitivity=3;volatile double level;volatile boolean loudHit=false,sustainedLoud=false;
  synchronized boolean accept(short[] samples,int n){
   if(n<=0)return false;
   int s=DetectionProfile.clamp(sensitivity);double energy=0,mean=0;
@@ -15,7 +15,7 @@ final class SoundDetector {
   if(level>=threshold){active=Math.min(100,active+1);quiet=0;}else{active=Math.max(0,active-1);quiet++;}
   if(level>=loud){loudActive=Math.min(100,loudActive+1);}else loudActive=Math.max(0,loudActive-1);
   if(quiet>=20){latched=false;loudLatched=false;}
-  loudHit=!loudLatched&&loudActive>=DetectionProfile.loudFrames(s);
+  sustainedLoud=loudActive>=DetectionProfile.loudFrames(s);loudHit=!loudLatched&&sustainedLoud;
   if(loudHit)loudLatched=true;
   boolean hit=!latched&&active>=DetectionProfile.soundFrames(s);if(hit)latched=true;return hit;
  }
